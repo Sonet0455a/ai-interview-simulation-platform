@@ -9,7 +9,7 @@ from domain_packs import DOMAIN_PACKS
 from evaluation import evaluate_answer
 from exports import session_json, session_pdf
 from ledger import SessionLedger
-from models import ChatTurn, InterviewQuestion, InterviewSession, PersonaId, SessionStatus, Track
+from models import ChatTurn, InterviewQuestion, InterviewSession, PersonaId, SessionStatus
 from personas import PERSONAS, board_members, dynamic_follow_up
 from search_router import SearchUnavailableError, run_async, search_track
 
@@ -28,7 +28,12 @@ if "search_results" not in st.session_state:
 
 with st.sidebar:
     st.header("Interview setup")
-    track = Track(st.selectbox("Exam / career track", [item.value for item in Track]))
+    available_tracks = [pack.track for pack in DOMAIN_PACKS.values()]
+    track = st.selectbox(
+        "Exam / career track",
+        available_tracks,
+        format_func=lambda item: item.value,
+    )
     persona_id = PersonaId(
         st.selectbox("Board persona", [item.value for item in PersonaId])
     )
