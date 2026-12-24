@@ -26,18 +26,64 @@ PERSONAS: dict[PersonaId, PersonaProfile] = {
     ),
 }
 
-TRACK_CHAIRS: dict[Track, str] = {
-    Track.UPSC: "UPSC Chairman",
-    Track.SSB: "Services Selection Board assessor",
-    Track.BANKING: "Banking and financial-services interviewer",
-    Track.CORPORATE: "Corporate hiring manager",
-    Track.LEGAL: "Supreme Court Judge",
+TRACK_PANELISTS: dict[Track, tuple[str, ...]] = {
+    Track.UPSC: (
+        "UPSC Board Chair",
+        "Public Administration and Policy Specialist",
+        "Constitutional Affairs Assessor",
+        "Ethics and Situational Judgment Assessor",
+        "Communication and Personality Assessor",
+    ),
+    Track.SSB: ("Services Selection Board Assessor",),
+    Track.BANKING: ("Banking and Financial-Services Interviewer",),
+    Track.CORPORATE: ("Corporate Hiring Manager",),
+    Track.LEGAL: ("Senior Legal Interviewer",),
+}
+
+TRACK_EVALUATION_RUBRICS: dict[Track, tuple[tuple[str, int], ...]] = {
+    Track.UPSC: (
+        ("Integrity and impartiality", 25),
+        ("Analytical judgment and balanced reasoning", 25),
+        ("Public-service orientation and empathy", 20),
+        ("Governance and constitutional awareness", 15),
+        ("Clarity and composure", 15),
+    ),
+    Track.SSB: (
+        ("Initiative and responsibility", 25),
+        ("Teamwork and leadership", 25),
+        ("Resilience and adaptability", 25),
+        ("Communication and composure", 25),
+    ),
+    Track.BANKING: (
+        ("Customer focus and fair treatment", 25),
+        ("Risk judgment and compliance", 30),
+        ("Financial understanding", 25),
+        ("Clear communication", 20),
+    ),
+    Track.CORPORATE: (
+        ("Ownership and execution", 30),
+        ("Problem solving and impact", 30),
+        ("Collaboration", 20),
+        ("Learning agility", 20),
+    ),
+    Track.LEGAL: (
+        ("Legal reasoning", 30),
+        ("Ethics and professional judgment", 25),
+        ("Research and authority", 25),
+        ("Advocacy and clarity", 20),
+    ),
 }
 
 
 def board_members(track: Track, persona: PersonaId) -> list[str]:
     profile = PERSONAS[persona]
-    return [TRACK_CHAIRS[track], *profile.members]
+    panelists = TRACK_PANELISTS[track]
+    return list(dict.fromkeys((*panelists, *profile.members)))
+
+
+def evaluation_rubric(track: Track) -> tuple[tuple[str, int], ...]:
+    """Return weighted, track-specific coaching criteria."""
+    return TRACK_EVALUATION_RUBRICS[track]
 
 
 def dynamic_follow_up(question: InterviewQuestion, answer: str, persona: PersonaId) -> str:

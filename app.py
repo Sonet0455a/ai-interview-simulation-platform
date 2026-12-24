@@ -10,7 +10,7 @@ from evaluation import evaluate_answer
 from exports import session_json, session_pdf
 from ledger import SessionLedger
 from models import ChatTurn, InterviewQuestion, InterviewSession, PersonaId, SessionStatus
-from personas import PERSONAS, board_members, dynamic_follow_up
+from personas import PERSONAS, board_members, dynamic_follow_up, evaluation_rubric
 from search_router import SearchUnavailableError, run_async, search_track
 
 st.set_page_config(page_title=settings.app_title, page_icon="🎙️", layout="wide")
@@ -62,9 +62,15 @@ if page == "Overview":
     st.write(pack.summary)
     left, right = st.columns(2)
     with left:
+        st.markdown("**Mock board panel**")
+        for member in board_members(track, persona_id):
+            st.markdown(f"- {member}")
         st.markdown("**Competency framework**")
         for competency in pack.competencies:
             st.markdown(f"- {competency}")
+        st.markdown("**Evaluation rubric**")
+        for criterion, weight in evaluation_rubric(track):
+            st.markdown(f"- {criterion}: {weight}%")
         st.markdown("**Board prompt**")
         st.write(PERSONAS[persona_id].prompt)
     with right:

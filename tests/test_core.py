@@ -8,6 +8,7 @@ from domain_packs import DOMAIN_PACKS
 from evaluation import evaluate_answer
 from exports import session_json, session_pdf
 from ledger import SessionLedger
+from personas import board_members, evaluation_rubric
 from search_router import SearchUnavailableError, search_track, run_async
 
 
@@ -70,3 +71,13 @@ def test_live_search_requires_a_configured_provider():
     )
     with pytest.raises(SearchUnavailableError, match="Live search is not configured"):
         run_async(search_track(Track.BANKING, config=config))
+
+
+def test_upsc_panel_and_evaluation_rubric_are_track_specific():
+    panel = board_members(Track.UPSC, PersonaId.BALANCED)
+    criteria = evaluation_rubric(Track.UPSC)
+    assert "UPSC Board Chair" in panel
+    assert "Constitutional Affairs Assessor" in panel
+    assert "Ethics and Situational Judgment Assessor" in panel
+    assert sum(weight for _, weight in criteria) == 100
+    assert any("Public-service orientation" in criterion for criterion, _ in criteria)
